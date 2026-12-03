@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumovy League 2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a European club's matchday programme; quiet, assured, precise.
+   IDEA: the printed programme: pitch markings, a headline fixture, a standings ladder, a bracket with real rules.
+   PICTURE: night-blue hero with hairline pitch lines, a spotlight scoreboard and the title race in club colours.
+   COLOUR and TYPE: ink blue, paper white, warm grey, one brass accent, club colours only in crests; Instrument Serif display, Inter text.
+   LAYOUT: sticky nav, hero (title + spotlight), title race, match centre, standings, draws, clubs, footer. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0a0d13);--paper:light-dark(#f3f2ee,#0e121a);--card:light-dark(#ffffff,#121722);--ink:light-dark(#0c1424,#edf0f4);
+ --mut:light-dark(#646b76,#98a1ae);--line:light-dark(#e2e1dc,#222937);--rule:light-dark(#0c1424,#edf0f4);
+ --night:#08142f;--night2:#0d2050;--brass:#bf9b55;--brass2:#e2c88f;--live:#d3263f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1,"ss01" 1}
+h1,h2,h3,.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.01em}
+.band{padding:clamp(56px,7vw,112px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+/* section head */
+.sh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:16px 48px;align-items:end;border-bottom:1px solid var(--rule);padding-bottom:18px;margin-bottom:36px}
+.sh h2{font-size:clamp(44px,6vw,80px);line-height:.92;margin:0}
+.sh h2 em{color:var(--brass)}
+.sh p{margin:0;color:var(--mut);font-size:15px}
+.k{font-size:13px;font-weight:600;color:var(--brass);margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.k::before{content:"";width:24px;height:1px;background:currentColor}
+/* nav */
+nav{position:sticky;top:0;z-index:6;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:24px;max-width:1240px;height:64px;padding:0 max(0px,calc(5vw - 16px))}
+nav{padding:0 16px}
+.brand{display:flex;align-items:center;gap:12px;font:24px/1 "Instrument Serif",serif;color:var(--ink);text-decoration:none;flex:none}
+.brand svg{width:26px;height:30px}.brand i{color:var(--brass)}
+.links{display:flex;gap:2px;overflow-x:auto;margin-left:auto}
+.links a{flex:none;position:relative;color:var(--mut);text-decoration:none;font-size:14px;font-weight:500;padding:21px 12px}
+.links a:hover,.links a.on{color:var(--ink)}
+.links a.on::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:var(--ink)}
+.links .ld{display:none;width:6px;height:6px;border-radius:50%;background:var(--live);margin-left:6px;vertical-align:2px}
+.links .ld.on{display:inline-block}
+.admin{display:none;background:var(--brass);color:#1b1407;font-size:13.5px;font-weight:500;padding:9px max(5vw,16px)}
+.admin.on{display:block}
+a:focus-visible,button:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+/* hero */
+.hero{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 80% 0%,var(--night2) 0%,var(--night) 60%);color:#fff;padding-bottom:0}
+.pitch{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero .wrap{position:relative}
+.hg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center;padding-bottom:clamp(48px,6vw,88px)}
+.hero .k{color:var(--brass2)}
+.hero h1{font-size:clamp(64px,10vw,148px);line-height:.86;margin:0;text-wrap:balance}
+.hero h1 em{color:var(--brass2);font-size:.5em;vertical-align:.9em;margin-left:.08em}
+.lede{margin:24px 0 36px;color:#b9c4d8;font-size:18px;max-width:34ch}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.16);max-width:520px}
+.fg{padding:16px 16px 0 0}
+.fg+.fg{padding-left:16px;border-left:1px solid rgba(255,255,255,.16)}
+.fg b{display:block;font:400 clamp(40px,5vw,56px)/1 "Instrument Serif",serif}
+.fg span{font-size:13px;color:#9fadc6}
+/* spotlight */
+.spot{display:block;width:100%;text-align:left;font:inherit;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.14);border-radius:4px;padding:22px 24px 20px;backdrop-filter:blur(4px)}
+button.spot{cursor:pointer}button.spot:hover{border-color:rgba(255,255,255,.35)}
+.spk{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:#9fadc6;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.12)}
+.spk .st{color:#fff;font-weight:600}.spk .st.l{color:#ff8a9a}
+.spk .st.l::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--live);margin-right:8px;vertical-align:1px;animation:bl 1.6s infinite}
+.spb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;padding:26px 0 18px;text-align:center}
+.spt svg{width:56px;height:66px;display:block;margin:0 auto 12px}
+.spt b{display:block;font-weight:600;line-height:1.25}
+.spt small{display:block;color:#9fadc6;font-size:12.5px;margin-top:4px;line-height:1.35}
+.sps{font:400 clamp(52px,6vw,76px)/1 "Instrument Serif",serif;white-space:nowrap}
+.sps i{font-style:normal;color:rgba(255,255,255,.35);margin:0 .14em}
+.sps.v{font-style:italic;color:rgba(255,255,255,.55);font-size:40px}
+.spf{font-size:13px;color:#9fadc6;text-align:center}
+/* race */
+.race{border-top:1px solid rgba(255,255,255,.16);padding:28px 0 clamp(40px,5vw,72px)}
+.rh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.rh h3{margin:0;font-size:34px;line-height:1}.rh span{font-size:13px;color:#9fadc6}
+.fig{position:relative;min-height:448px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.conn{font-size:12.5px;color:#9fadc6;margin-top:16px;display:flex;align-items:center;gap:8px}
+.dotl{width:7px;height:7px;border-radius:50%;background:#6c7a95}.conn.on .dotl{background:#3fd380}
+@keyframes bl{50%{opacity:.25}}
+/* fixtures */
+.mc3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px)}
+.mc3 h3,.lv h3{font-size:30px;margin:0 0 4px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.mc3 h3 span,.lv h3 span{font:500 13px Inter,sans-serif;color:var(--mut)}
+.lv{margin-bottom:56px}
+.fx{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:16px 0}
+.list{border-top:1px solid var(--rule)}
+button.fx{cursor:pointer}button.fx:hover{background:var(--paper)}
+.fxm{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--mut);margin-bottom:10px}
+.fxm .st{font-weight:600;color:var(--ink)}
+.live .fxm .st{color:var(--live)}.live .fxm .st::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--live);margin-right:7px;vertical-align:1px;animation:bl 1.6s infinite}
+.fxb{display:grid;grid-template-columns:minmax(0,1fr) 108px minmax(0,1fr);gap:14px;align-items:center}
+.sd{display:flex;align-items:center;gap:12px;font-weight:500;line-height:1.25}
+.sd.a{justify-content:flex-end;text-align:right}
+.sd svg{width:26px;height:31px;flex:none}
+.sd small{display:block;color:var(--mut);font-size:12px;font-weight:400;margin-top:2px}
+.sd.w{font-weight:700}.sd.l{opacity:.5}
+.scr{text-align:center;font:400 30px/1 "Instrument Serif",serif;white-space:nowrap;background:var(--paper);padding:8px 6px;border-radius:2px}
+.scr i{font-style:normal;color:var(--mut);margin:0 .2em}
+.scr.v{font-style:italic;color:var(--mut);font-size:20px;padding:12px 6px;background:none}
+.live .scr{background:var(--night);color:#fff}
+.fxw{font-size:12.5px;color:var(--mut);text-align:center;margin-top:8px}
+.empty{padding:22px 0;color:var(--mut);border-bottom:1px solid var(--line)}
+/* standings */
+.paper{background:var(--paper)}
+table{width:100%;border-collapse:collapse}
+thead th{font-size:12.5px;color:var(--mut);font-weight:500;text-align:left;padding:0 14px 12px;border-bottom:1px solid var(--rule)}
+td{padding:16px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+.n{text-align:right;width:110px;white-space:nowrap}
+td.n{font:400 34px/1 "Instrument Serif",serif}
+.pos{width:64px;font:400 30px/1 "Instrument Serif",serif;color:var(--mut)}
+tr.top .pos{color:var(--brass)}
+.tm{display:flex;align-items:center;gap:14px;font-weight:600;font-size:17px}.tm svg{width:30px;height:36px;flex:none}
+.hon{font-size:13.5px;color:var(--mut);line-height:1.5}.hon b{color:var(--ink);font-weight:600}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
+/* draws */
+.tabs{display:flex;overflow-x:auto;gap:4px;margin:-12px 0 32px;border-bottom:1px solid var(--line)}
+.tabs button{flex:none;font:500 14.5px Inter,sans-serif;padding:14px 14px;min-height:48px;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--mut);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.champ{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;background:var(--night);color:#fff;padding:22px 26px;border-radius:4px;margin-bottom:36px}
+.champ svg{width:48px;height:57px}
+.champ .serif{font-size:clamp(30px,3.6vw,44px);line-height:1}
+.champ small{display:block;color:#9fadc6;font-size:13px;margin-bottom:4px}
+.champ .ru{font-size:13.5px;color:#b9c4d8;text-align:right}
+.champ .ru b{display:block;color:#fff;font-weight:600;font-size:15px}
+.br{display:flex;overflow-x:auto;padding-bottom:16px}
+.col{flex:0 0 264px;display:flex;flex-direction:column;padding-right:30px}
+.col:last-child{padding-right:0}
+.col h4{font:500 12.5px Inter,sans-serif;color:var(--mut);margin:0 0 8px;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+.colm{flex:1;display:flex;flex-direction:column}
+.pair{flex:1;display:flex;flex-direction:column;position:relative}
+.pair:not(.solo)::after{content:"";position:absolute;right:-16px;top:25%;bottom:25%;width:16px;border:1px solid var(--mut);border-left:0;opacity:.45}
+.slot{flex:1;display:flex;align-items:center;position:relative;padding:7px 0}
+.col+.col .slot::before{content:"";position:absolute;left:-14px;top:50%;width:14px;border-top:1px solid var(--mut);opacity:.45}
+.mc{width:100%;display:block;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:3px;padding:0}
+button.mc{cursor:pointer}button.mc:hover{border-color:var(--ink)}
+.mc.live{border-color:var(--live)}
+.mch{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut);padding:7px 10px;border-bottom:1px solid var(--line)}
+.mc.live .mch span:last-child{color:var(--live);font-weight:600}
+.r{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:9px;align-items:center;padding:7px 10px;font-size:14px}
+.r+.r{border-top:1px solid var(--line)}
+.r svg{width:16px;height:19px}
+.r .nm{line-height:1.25;overflow-wrap:anywhere}.r small{display:block;color:var(--mut);font-size:11.5px}
+.r b{font:400 20px/1 "Instrument Serif",serif;text-align:right;white-space:nowrap}
+.r.w .nm{font-weight:600}.r.l{opacity:.48}.r.ph .nm{color:var(--mut);font-style:italic}
+.mcw{font-size:11.5px;color:var(--mut);padding:0 10px 7px}
+.bye{width:100%;font-size:12.5px;color:var(--mut);padding:9px 10px;border:1px dashed var(--line);border-radius:3px}
+.bye b{color:var(--ink);font-weight:500}
+.bye.open{display:block;text-align:left;font:inherit;font-size:12.5px;background:none;border-color:var(--brass);color:var(--mut);line-height:1.45}
+button.bye.open{cursor:pointer}button.bye.open:hover{background:var(--paper)}
+.bye .ot{display:block;color:var(--brass);font-weight:600;margin-bottom:2px}
+.bye .rg{display:block;margin-top:6px;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+select{font:16px Inter,sans-serif;padding:9px 10px;min-height:44px;border-radius:3px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+/* clubs */
+.clubs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:-36px}
+.club{padding:28px 24px 30px 0;border-bottom:1px solid var(--line);position:relative}
+.club+.club{padding-left:24px;border-left:1px solid var(--line)}
+.club:nth-child(4n+1){padding-left:0;border-left:0}
+.club svg{width:44px;height:52px;display:block;margin-bottom:18px}
+.club h3{font-size:30px;line-height:1;margin:0 0 6px}
+.club .cl{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--mut);margin-bottom:16px}
+.club .cl i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.club ul{margin:0;padding:0;list-style:none;font-size:14px;color:var(--ink)}
+.club li{padding:5px 0;border-top:1px solid var(--line)}
+footer{background:var(--night);color:#9fadc6;font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+footer .serif{font-size:30px;color:#fff}footer .serif em{color:var(--brass2)}
+/* editor */
+.ov{position:fixed;inset:0;background:rgba(6,10,20,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.ov.on{display:flex}
+.ed{background:var(--card);color:var(--ink);border-radius:4px;padding:28px;width:min(470px,100%);max-height:92vh;overflow:auto}
+.ed h3{margin:0;font-size:36px;line-height:1}
+.ed .es{color:var(--mut);font-size:14px;margin:6px 0 10px}
+.er{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.er .nm{font-weight:600}
+.stp{display:flex;align-items:center;gap:4px}
+.stp input{width:84px;text-align:center;font:400 24px "Instrument Serif",serif}
+input{font:16px Inter,sans-serif;padding:9px 10px;min-height:44px;border-radius:3px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn{font:500 14.5px Inter,sans-serif;min-height:44px;min-width:44px;padding:8px 14px;border-radius:3px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.p{background:var(--night);border-color:var(--night);color:#fff}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+label.l{display:block;font-size:12.5px;color:var(--mut);margin:16px 0 6px}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+.msg{font-size:13px;color:var(--live);min-height:18px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--night);color:#fff;padding:14px 22px 14px 16px;border-radius:4px;border:1px solid rgba(255,255,255,.14);display:flex;gap:14px;align-items:center;z-index:20;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:none}.toast svg{width:30px;height:36px;flex:none}.toast b{font:400 24px/1 "Instrument Serif",serif;display:block}
+@media(max-width:1000px){.clubs{grid-template-columns:repeat(2,minmax(0,1fr))}.club:nth-child(n){padding-left:24px;border-left:1px solid var(--line)}.club:nth-child(2n+1){padding-left:0;border-left:0}}
+@media(max-width:900px){.hg,.mc3,.sh{grid-template-columns:minmax(0,1fr)}.hg{gap:36px}}
+@media(max-width:600px){.fig{min-height:420px}.n{width:56px}td.n{font-size:28px}.pos{width:36px;font-size:24px}th,td{padding-inline:8px}.hide-s{display:none}.show-s{display:inline}
+ .clubs{grid-template-columns:minmax(0,1fr)}.club:nth-child(n){padding-left:0;border-left:0}.brand b{display:none}.links a{padding:21px 8px;font-size:13px}
+ .fxb{grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr);gap:8px}.sd{gap:8px;font-size:14px}.sd svg{width:20px;height:24px}.scr{font-size:24px}
+ .champ{grid-template-columns:auto minmax(0,1fr)}.champ .ru{grid-column:1/-1;text-align:left}.spot{padding:18px 16px}.tm{font-size:15px}.tm svg{width:24px;height:29px}}
+.lnk{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.show-s{display:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="sprite"></defs></svg>
+
+<nav><div class="wrap">
+ <a class="brand" href="#top"><svg aria-hidden="true" viewBox="0 0 64 70"><use href="#cr-LL"/></svg><b style="font-weight:400">Lumovy League <i>2.0</i></b></a>
+ <div class="links" id="links"><a href="#live">Match centre<i class="ld" id="navLive"></i></a><a href="#medals">Standings</a><a href="#draws">Draws</a><a href="#teams">Clubs</a></div>
+</div></nav>
+<div class="admin" id="admin">Scorekeeper mode is on. Select any fixture to update the score, mark it live or confirm the winner.</div>
+
+<header class="band hero" id="top">
+ <svg class="pitch" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <g fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="1.2">
+   <rect x="40" y="40" width="1120" height="620"/><line x1="600" y1="40" x2="600" y2="660"/><circle cx="600" cy="350" r="92"/><circle cx="600" cy="350" r="3" fill="#fff" fill-opacity=".07"/>
+   <rect x="40" y="190" width="170" height="320"/><rect x="40" y="270" width="60" height="160"/><path d="M210 290a80 80 0 0 1 0 120"/>
+   <rect x="990" y="190" width="170" height="320"/><rect x="1100" y="270" width="60" height="160"/><path d="M990 290a80 80 0 0 0 0 120"/>
+  </g>
+ </svg>
+ <div class="wrap">
+  <div class="hg">
+   <div>
+    <p class="k">Sports Week 2026</p>
+    <h1>Lumovy League<em>2.0</em></h1>
+    <p class="lede">Thirteen sports, eight clubs and one title, decided across a single week.</p>
+    <div class="figs">
+     <div class="fg"><b id="sLive">0</b><span>Live now</span></div>
+     <div class="fg"><b id="sDone">0</b><span>Played</span></div>
+     <div class="fg"><b id="sFin">0/13</b><span>Golds won</span></div>
+    </div>
+   </div>
+   <div id="spot"></div>
+  </div>
+  <div class="race">
+   <div class="rh"><h3>The title race</h3><span>Clubs ranked by golds, then runner-up finishes</span></div>
+   <div class="fig" role="img" aria-label="Title race: each club's position by golds and runner-up finishes"><svg id="track"></svg></div>
+   <div class="conn" id="conn"><i class="dotl"></i><span id="connT">Connecting to live scores…</span></div>
+  </div>
+ </div>
+</header>
+
+<section class="band" id="live">
+ <div class="wrap">
+  <div class="sh"><div><p class="k">Match centre</p><h2>On the <em>pitch</em></h2></div><p>Scores move here the moment a scorekeeper enters them. Upcoming fixtures show once both sides are known.</p></div>
+  <div class="lv"><h3>Live <span id="liveN"></span></h3><div class="list" id="liveList"></div></div>
+  <div class="mc3">
+   <div><h3>Fixtures <span>Next up</span></h3><div class="list" id="upList"></div></div>
+   <div><h3>Results <span>Most recent</span></h3><div class="list" id="resList"></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="band paper" id="medals">
+ <div class="wrap">
+  <div class="sh"><div><p class="k">Standings</p><h2>The medal <em>table</em></h2></div><p>Each sport's champion wins gold for their club. The runner-up in every final is recorded alongside.</p></div>
+  <table>
+   <thead><tr><th class="pos">Pos</th><th>Club</th><th class="n"><span class="dot" style="background:var(--brass)"></span>Gold</th><th class="n"><span class="dot" style="background:#a3abb6"></span><span class="hide-s">Runner-up</span><span class="show-s">R-up</span></th><th class="hide-s">Honours</th></tr></thead>
+   <tbody id="medalBody"></tbody>
+  </table>
+ </div>
+</section>
+
+<section class="band" id="draws">
+ <div class="wrap">
+  <div class="sh"><div><p class="k">Competitions</p><h2>The <em>draws</em></h2></div><p>Thirteen knockout brackets. Winners advance automatically; byes are already applied.</p></div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div id="champ"></div>
+  <div class="br" id="bracket"></div>
+ </div>
+</section>
+
+<section class="band paper" id="teams">
+ <div class="wrap">
+  <div class="sh"><div><p class="k">The clubs</p><h2>Eight <em>clubs</em></h2></div><p>Every registered player, by club.</p></div>
+  <div class="clubs" id="teamGrid"></div>
+ </div>
+</section>
+
+<footer class="band" style="padding-block:40px"><div class="wrap"><span class="serif">Lumovy League <em>2.0</em></span><span>Sports Week 2026 · <button class="lnk" id="loginBtn" style="color:#9fadc6">Scorekeeper sign in</button></span></div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<div class="ov" id="ov" aria-hidden="true">
+ <div class="ed" role="dialog" aria-modal="true" aria-labelledby="edT">
+  <h3 id="edT">Update match</h3>
+  <div class="es" id="edSub"></div>
+  <div class="er"><div id="edA" class="nm"></div><div class="stp"><button class="btn" data-d="a-" aria-label="Minus one">−</button><input id="s1" aria-label="Score, side 1"><button class="btn" data-d="a+" aria-label="Plus one">+</button></div></div>
+  <div class="er"><div id="edB" class="nm"></div><div class="stp"><button class="btn" data-d="b-" aria-label="Minus one">−</button><input id="s2" aria-label="Score, side 2"><button class="btn" data-d="b+" aria-label="Plus one">+</button></div></div>
+  <label class="l">Status</label>
+  <div class="seg" id="stSeg"><button class="btn" data-st="up">Upcoming</button><button class="btn" data-st="live">Live</button><button class="btn" data-st="done">Full time</button></div>
+  <label class="l">Winner</label>
+  <div class="seg" id="wSeg"><button class="btn" data-w="1" id="w1"></button><button class="btn" data-w="2" id="w2"></button><button class="btn" data-w="0">Not decided</button></div>
+  <label class="l" for="where">Venue or time (optional)</label>
+  <input id="where" style="width:100%" placeholder="e.g. Table 2 · 4:30 pm">
+  <div class="msg" id="edMsg"></div>
+  <div class="acts"><button class="btn" id="edReset">Clear match</button><button class="btn" id="edCancel">Cancel</button><button class="btn p" id="edSave">Save</button></div>
+ </div>
+</div>
+
+<div class="ov" id="ov2" aria-hidden="true">
+ <div class="ed" role="dialog" aria-modal="true" aria-labelledby="rgT">
+  <h3 id="rgT">Register a pair</h3>
+  <div class="es" id="rgSub"></div>
+  <label class="l" for="rgClub">Club</label>
+  <select id="rgClub"></select>
+  <label class="l" for="rgP">Players</label>
+  <input id="rgP" style="width:100%" placeholder="e.g. Bilal Khan & Nouman">
+  <div class="msg" id="rgMsg"></div>
+  <div class="acts"><button class="btn" id="rgClear">Reopen slot</button><button class="btn" id="rgCancel">Cancel</button><button class="btn p" id="rgSave">Save</button></div>
+ </div>
+</div>
+<div class="ov" id="ov3" aria-hidden="true">
+ <form class="ed" id="lgForm" role="dialog" aria-modal="true" aria-labelledby="lgT">
+  <h3 id="lgT">Scorekeeper sign in</h3>
+  <div class="es">For scorekeepers only. Everyone else can follow the scores without signing in.</div>
+  <label class="l" for="lgE">Email</label><input id="lgE" type="email" autocomplete="username" style="width:100%" required>
+  <label class="l" for="lgP">Password</label><input id="lgP" type="password" autocomplete="current-password" style="width:100%" required>
+  <div class="msg" id="lgMsg"></div>
+  <div class="acts"><button type="button" class="btn" id="lgCancel">Cancel</button><button class="btn p" type="submit">Sign in</button></div>
+ </form>
+</div>
+<script id="data" type="application/json">{"sports":[{"k":"cricket","name":"Cricket","fmt":"Team","rounds":[{"name":"Quarter-final","m":[{"no":1,"a":{"n":"KPI Crushers","t":"KPI Crushers"},"b":{"n":"Magnificient Malangs","t":"Magnificient Malangs"}},{"no":2,"a":{"n":"Chulbuly Titans","t":"Chulbuly Titans"},"b":{"n":"Soorma Strikers","t":"Soorma Strikers"}},{"no":3,"a":{"n":"Cleopatra VII","t":"Cleopatra VII"},"b":{"n":"Velocity X","t":"Velocity X"}},{"no":4,"a":{"n":"Alpha Force","t":"Alpha Force"},"b":{"n":"Shurlis","t":"Shurlis"}}]},{"name":"Semi-final","m":[{"no":5,"a":{"ref":1},"b":{"ref":2}},{"no":6,"a":{"ref":3},"b":{"ref":4}}]},{"name":"Final","m":[{"no":7,"a":{"ref":5},"b":{"ref":6}}]}]},{"k":"tugofwar","name":"Tug of War","fmt":"Team","rounds":[{"name":"Quarter-final","m":[{"no":1,"a":{"n":"Velocity X","t":"Velocity X"},"b":{"n":"Magnificient Malangs","t":"Magnificient Malangs"}},{"no":2,"a":{"n":"Alpha Force","t":"Alpha Force"},"b":{"n":"KPI Crushers","t":"KPI Crushers"}},{"no":3,"a":{"n":"Shurlis","t":"Shurlis"},"b":{"n":"Cleopatra VII","t":"Cleopatra VII"}},{"no":4,"a":{"n":"Chulbuly Titans","t":"Chulbuly Titans"},"b":{"n":"Soorma Strikers","t":"Soorma Strikers"}}]},{"name":"Semi-final","m":[{"no":5,"a":{"ref":1},"b":{"ref":2}},{"no":6,"a":{"ref":3},"b":{"ref":4}}]},{"name":"Final","m":[{"no":7,"a":{"ref":5},"b":{"ref":6}}]}]},{"k":"tabletennissingles","name":"Table Tennis Singles","fmt":"Individual","rounds":[{"name":"Round of 32","m":[{"no":1,"a":{"n":"Muhammad Ammar Ali","t":"Shurlis"},"b":{"n":"Umar Tariq","t":"KPI Crushers"}},{"no":2,"a":{"n":"Hafiz Ahmad Tariq","t":"Chulbuly Titans"},"b":{"bye":1},"bye":1},{"no":3,"a":{"n":"Muhammed Ali Shahid","t":"Alpha Force"},"b":{"n":"Muhammad Ibrahim Bhalli","t":"Velocity X"}},{"no":4,"a":{"n":"Muhammad Tayyab Raja","t":"Soorma Strikers"},"b":{"bye":1},"bye":1},{"no":5,"a":{"n":"Faiza Waseem","t":"Velocity X"},"b":{"n":"Ahmad Haider","t":"Cleopatra VII"}},{"no":6,"a":{"n":"Ali Sulehri","t":"Soorma Strikers"},"b":{"bye":1},"bye":1},{"no":7,"a":{"n":"Osama Ashraf","t":"Soorma Strikers"},"b":{"bye":1},"bye":1},{"no":8,"a":{"n":"Hassan Zahid","t":"Chulbuly Titans"},"b":{"bye":1},"bye":1},{"no":9,"a":{"n":"Muhammad Sohaib Ameen","t":"KPI Crushers"},"b":{"n":"Bilal Waqar","t":"Magnificient Malangs"}},{"no":10,"a":{"n":"Ahsan Ali Aslam","t":"Cleopatra VII"},"b":{"bye":1},"bye":1},{"no":11,"a":{"n":"Areeba Jalil","t":"Alpha Force"},"b":{"bye":1},"bye":1},{"no":12,"a":{"n":"Muhammad Moiz Akhtar","t":"Soorma Strikers"},"b":{"bye":1},"bye":1},{"no":13,"a":{"n":"Hassan Tariq","t":"Soorma Strikers"},"b":{"n":"Muhammad Qadeer","t":"Alpha Force"}},{"no":14,"a":{"n":"Usman Farrukh","t":"Cleopatra VII"},"b":{"bye":1},"bye":1},{"no":15,"a":{"n":"Aamir Ghaffar","t":"Chulbuly Titans"},"b":{"bye":1},"bye":1},{"no":16,"a":{"n":"Haris Naseer","t":"Velocity X"},"b":{"bye":1},"bye":1}]},{"name":"Round of 16","m":[{"no":17,"a":{"ref":1},"b":{"ref":2}},{"no":18,"a":{"ref":3},"b":{"ref":4}},{"no":19,"a":{"ref":5},"b":{"ref":6}},{"no":20,"a":{"ref":7},"b":{"ref":8}},{"no":21,"a":{"ref":9},"b":{"ref":10}},{"no":22,"a":{"ref":11},"b":{"ref":12}},{"no":23,"a":{"ref":13},"b":{"ref":14}},{"no":24,"a":{"ref":15},"b":{"ref":16}}]},{"name":"Quarter-final","m":[{"no":25,"a":{"ref":17},"b":{"ref":18}},{"no":26,"a":{"ref":19},"b":{"ref":20}},{"no":27,"a":{"ref":21},"b":{"ref":22}},{"no":28,"a":{"ref":23},"b":{"ref":24}}]},{"name":"Semi-final","m":[{"no":29,"a":{"ref":25},"b":{"ref":26}},{"no":30,"a":{"ref":27},"b":{"ref":28}}]},{"name":"Final","m":[{"no":31,"a":{"ref":29},"b":{"ref":30}}]}]},{"k":"tabletennisdoubles","name":"Table Tennis Doubles","fmt":"Team of 2","rounds":[{"name":"Quarter-final","m":[{"no":1,"a":{"n":"Soorma Strikers B","t":"Soorma Strikers","p":"Osama Ashraf & Muhammad Moiz Akhtar"},"b":{"n":"Cleopatra VII A","t":"Cleopatra VII","p":"Usman Farrukh & Ahsan Ali Aslam"}},{"no":2,"a":{"n":"KPI Crushers A","t":"KPI Crushers","p":"Umar Tariq & Muhammad Sohaib Ameen"},"b":{"n":"Alpha Force A","t":"Alpha Force","p":"Muhammad Qadeer & Muhammed Ali Shahid"}},{"no":3,"a":{"n":"Velocity X A","t":"Velocity X","p":"Haris Naseer & Muhammad Ibrahim Bhalli"},"b":{"n":"Chulbuly Titans A","t":"Chulbuly Titans","p":"Aamir Ghaffar & Hafiz Ahmad Tariq"}},{"no":4,"a":{"n":"Soorma Strikers A","t":"Soorma Strikers","p":"Muhammad Tayyab Raja & Hassan Tariq"},"b":{"bye":1},"bye":1}]},{"name":"Semi-final","m":[{"no":5,"a":{"ref":1},"b":{"ref":2}},{"no":6,"a":{"ref":3},"b":{"ref":4}}]},{"name":"Final","m":[{"no":7,"a":{"ref":5},"b":{"ref":6}}]}]},{"k":"badmintonsingles","name":"Badminton Singles","fmt":"Individual","rounds":[{"name":"Round of 32","m":[{"no":1,"a":{"n":"Huda Shahzad","t":"Magnificient Malangs"},"b":{"n":"Aneeba Waseem","t":"KPI Crushers"}},{"no":2,"a":{"n":"Aqib Riaz","t":"Alpha Force"},"b":{"n":"Faheem Afridi","t":"Velocity X"}},{"no":3,"a":{"n":"Haris Zia","t":"Chulbuly Titans"},"b":{"n":"Ahmad Haider","t":"Cleopatra VII"}},{"no":4,"a":{"n":"Ali Sulehri","t":"Soorma Strikers"},"b":{"bye":1},"bye":1},{"no":5,"a":{"n":"Haris Naseer","t":"Velocity X"},"b":{"n":"Muhammad Asad Zafar","t":"Shurlis"}},{"no":6,"a":{"n":"Ahsan Ali Aslam","t":"Cleopatra VII"},"b":{"bye":1},"bye":1},{"no":7,"a":{"n":"Umar Tariq","t":"KPI Crushers"},"b":{"n":"Hassan Zahid","t":"Chulbuly Titans"}},{"no":8,"a":{"n":"Muhammad Saud Tahir","t":"Velocity X"},"b":{"bye":1},"bye":1},{"no":9,"a":{"n":"Faiza Waseem","t":"Velocity X"},"b":{"n":"Junaid Mahmood","t":"Cleopatra VII"}},{"no":10,"a":{"n":"Hafiz Ahmad Tariq","t":"Chulbuly Titans"},"b":{"n":"Muhammad Tayyab Raja","t":"Soorma Strikers"}},{"no":11,"a":{"n":"Muhammad Hamza Rasheed","t":"Alpha Force"},"b":{"n":"Muhammad Ammar Ali","t":"Shurlis"}},{"no":12,"a":{"n":"Mahmood Ul Hassan","t":"Magnificient Malangs"},"b":{"bye":1},"bye":1},{"no":13,"a":{"n":"Muhammad Ibrahim Bhalli","t":"Velocity X"},"b":{"n":"Usman Farrukh","t":"Cleopatra VII"}},{"no":14,"a":{"n":"Areeba Jalil","t":"Alpha Force"},"b":{"bye":1},"bye":1},{"no":15,"a":{"n":"Muhammad Sohaib Ameen","t":"KPI Crushers"},"b":{"n":"Shehzad Ahmed","t":"Velocity X"}},{"no":16,"a":{"n":"Aamir Ghaffar","t":"Chulbuly Titans"},"b":{"bye":1},"bye":1}]},{"name":"Round of 16","m":[{"no":17,"a":{"ref":1},"b":{"ref":2}},{"no":18,"a":{"ref":3},"b":{"ref":4}},{"no":19,"a":{"ref":5},"b":{"ref":6}},{"no":20,"a":{"ref":7},"b":{"ref":8}},{"no":21,"a":{"ref":9},"b":{"ref":10}},{"no":22,"a":{"ref":11},"b":{"ref":12}},{"no":23,"a":{"ref":13},"b":{"ref":14}},{"no":24,"a":{"ref":15},"b":{"ref":16}}]},{"name":"Quarter-final","m":[{"no":25,"a":{"ref":17},"b":{"ref":18}},{"no":26,"a":{"ref":19},"b":{"ref":20}},{"no":27,"a":{"ref":21},"b":{"ref":22}},{"no":28,"a":{"ref":23},"b":{"ref":24}}]},{"name":"Semi-final","m":[{"no":29,"a":{"ref":25},"b":{"ref":26}},{"no":30,"a":{"ref":27},"b":{"ref":28}}]},{"name":"Final","m":[{"no":31,"a":{"ref":29},"b":{"ref":30}}]}]},{"k":"badmintondoubles","name":"Badminton Doubles","fmt":"Pairs","rounds":[{"name":"Quarter-final","m":[{"no":1,"a":{"n":"Cleopatra VII","t":"Cleopatra VII","p":"Ahsan Ali Aslam & Usman Farrukh"},"b":{"open":"o1"}},{"no":2,"a":{"n":"Velocity X","t":"Velocity X","p":"Muhammad Saud Tahir & Haris Naseer"},"b":{"n":"Chulbuly Titans","t":"Chulbuly Titans","p":"Haris Zia & Hassan Zahid"}},{"no":3,"a":{"n":"Alpha Force","t":"Alpha Force","p":"Muhammad Qadeer & Aqib Riaz"},"b":{"open":"o2"}},{"no":4,"a":{"n":"Soorma Strikers","t":"Soorma Strikers","p":"Muhammad Tayyab Raja & Hassan Tariq"},"b":{"open":"o3"}}]},{"name":"Semi-final","m":[{"no":5,"a":{"ref":1},"b":{"ref":2}},{"no":6,"a":{"ref":3},"b":{"ref":4}}]},{"name":"Final","m":[{"no":7,"a":{"ref":5},"b":{"ref":6}}]}]},{"k":"padel","name":"Padel","fmt":"Team of 2","rounds":[{"name":"Round of 16","m":[{"no":1,"a":{"n":"Cleopatra VII B","t":"Cleopatra VII","p":"Ahsan Ali Aslam & Ahmad Haider"},"b":{"n":"KPI Crushers B","t":"KPI Crushers","p":"Mubashar Maqbool & Sarmad Khawar"}},{"no":2,"a":{"n":"Shurlis B","t":"Shurlis","p":"Muhammad Farhan Atif & Muhammad Usama Awan"},"b":{"n":"Velocity X A","t":"Velocity X","p":"Haris Naseer & Sarmad Hussain"}},{"no":3,"a":{"n":"Magnificient Malangs A","t":"Magnificient Malangs","p":"Mahmood Ul Hassan & Bilal Waqar"},"b":{"n":"Chulbuly Titans A","t":"Chulbuly Titans","p":"Muhammad Zain Hamied & Hafiz Ahmad Tariq"}},{"no":4,"a":{"n":"Soorma Strikers A","t":"Soorma Strikers","p":"Muhammad Tayyab Raja & Ahmad Raza"},"b":{"bye":1},"bye":1},{"no":5,"a":{"n":"KPI Crushers A","t":"KPI Crushers","p":"Khurram Imtiaz & Muhammad Sohaib Ameen"},"b":{"n":"Shurlis A","t":"Shurlis","p":"Muhammad Ammar Ali & Muhammad Asad Zafar"}},{"no":6,"a":{"n":"Chulbuly Titans B","t":"Chulbuly Titans","p":"Haris Zia & Hassan Zahid"},"b":{"bye":1},"bye":1},{"no":7,"a":{"n":"Alpha Force A","t":"Alpha Force","p":"Muhammad Qadeer & Bilal Khan"},"b":{"n":"Cleopatra VII A","t":"Cleopatra VII","p":"Usman Farrukh & Adil Khurshed"}},{"no":8,"a":{"n":"Velocity X B","t":"Velocity X","p":"Muhammad Ibrahim Bhalli & Faheem Afridi"},"b":{"bye":1},"bye":1}]},{"name":"Quarter-final","m":[{"no":9,"a":{"ref":1},"b":{"ref":2}},{"no":10,"a":{"ref":3},"b":{"ref":4}},{"no":11,"a":{"ref":5},"b":{"ref":6}},{"no":12,"a":{"ref":7},"b":{"ref":8}}]},{"name":"Semi-final","m":[{"no":13,"a":{"ref":9},"b":{"ref":10}},{"no":14,"a":{"ref":11},"b":{"ref":12}}]},{"name":"Final","m":[{"no":15,"a":{"ref":13},"b":{"ref":14}}]}]},{"k":"fifa","name":"Fifa","fmt":"Individual","rounds":[{"name":"Round of 16","m":[{"no":1,"a":{"n":"Hassan Zahid","t":"Chulbuly Titans"},"b":{"n":"Muhammad Ammar Ali","t":"Shurlis"}},{"no":2,"a":{"n":"Hamza Zafar","t":"Cleopatra VII"},"b":{"bye":1},"bye":1},{"no":3,"a":{"n":"Muhammad Sohaib Ameen","t":"KPI Crushers"},"b":{"bye":1},"bye":1},{"no":4,"a":{"n":"Adil Khurshed","t":"Cleopatra VII"},"b":{"bye":1},"bye":1},{"no":5,"a":{"n":"Muhammad Usama Awan","t":"Shurlis"},"b":{"n":"Ahsan Ali Aslam","t":"Cleopatra VII"}},{"no":6,"a":{"n":"Khurram Imtiaz","t":"KPI Crushers"},"b":{"bye":1},"bye":1},{"no":7,"a":{"n":"Muhammad Bilal","t":"Shurlis"},"b":{"bye":1},"bye":1},{"no":8,"a":{"n":"Usman Farrukh","t":"Cleopatra VII"},"b":{"bye":1},"bye":1}]},{"name":"Quarter-final","m":[{"no":9,"a":{"ref":1},"b":{"ref":2}},{"no":10,"a":{"ref":3},"b":{"ref":4}},{"no":11,"a":{"ref":5},"b":{"ref":6}},{"no":12,"a":{"ref":7},"b":{"ref":8}}]},{"name":"Semi-final","m":[{"no":13,"a":{"ref":9},"b":{"ref":10}},{"no":14,"a":{"ref":11},"b":{"ref":12}}]},{"name":"Final","m":[{"no":15,"a":{"ref":13},"b":{"ref":14}}]}]},{"k":"tekken","name":"Tekken","fmt":"Individual","rounds":[{"name":"Round of 32","m":[{"no":1,"a":{"n":"Osama Ashraf","t":"Soorma Strikers"},"b":{"n":"Muhammad Farhan Atif","t":"Shurlis"}},{"no":2,"a":{"n":"Mahmood Ul Hassan","t":"Magnificient Malangs"},"b":{"n":"Mubashar Maqbool","t":"KPI Crushers"}},{"no":3,"a":{"n":"Sarmad Hussain","t":"Velocity X"},"b":{"n":"Aqib Riaz","t":"Alpha Force"}},{"no":4,"a":{"n":"Muhammad Zain Hamied","t":"Chulbuly Titans"},"b":{"bye":1},"bye":1},{"no":5,"a":{"n":"Muhammad Usama Awan","t":"Shurlis"},"b":{"n":"Usman Farrukh","t":"Cleopatra VII"}},{"no":6,"a":{"n":"Hassan Tariq","t":"Soorma Strikers"},"b":{"bye":1},"bye":1},{"no":7,"a":{"n":"Umar Tariq","t":"KPI Crushers"},"b":{"n":"Bilal Khan","t":"Alpha Force"}},{"no":8,"a":{"n":"Muhammad Ammar Ali","t":"Shurlis"},"b":{"bye":1},"bye":1},{"no":9,"a":{"n":"Ayesha Falak","t":"Cleopatra VII"},"b":{"n":"Muhammad Ibrahim Bhalli","t":"Velocity X"}},{"no":10,"a":{"n":"Haiqa Usman","t":"Shurlis"},"b":{"bye":1},"bye":1},{"no":11,"a":{"n":"Muhammed Ali Shahid","t":"Alpha Force"},"b":{"n":"Aamir Ghaffar","t":"Chulbuly Titans"}},{"no":12,"a":{"n":"Muhammad Bilal","t":"Shurlis"},"b":{"bye":1},"bye":1},{"no":13,"a":{"n":"Ahsan Ali Aslam","t":"Cleopatra VII"},"b":{"n":"Muhammad Asad Zafar","t":"Shurlis"}},{"no":14,"a":{"n":"Muhammad Sohaib Ameen","t":"KPI Crushers"},"b":{"bye":1},"bye":1},{"no":15,"a":{"n":"Muhammad Tayyab Raja","t":"Soorma Strikers"},"b":{"n":"Usman Ali","t":"Magnificient Malangs"}},{"no":16,"a":{"n":"Hassan Zahid","t":"Chulbuly Titans"},"b":{"bye":1},"bye":1}]},{"name":"Round of 16","m":[{"no":17,"a":{"ref":1},"b":{"ref":2}},{"no":18,"a":{"ref":3},"b":{"ref":4}},{"no":19,"a":{"ref":5},"b":{"ref":6}},{"no":20,"a":{"ref":7},"b":{"ref":8}},{"no":21,"a":{"ref":9},"b":{"ref":10}},{"no":22,"a":{"ref":11},"b":{"ref":12}},{"no":23,"a":{"ref":13},"b":{"ref":14}},{"no":24,"a":{"ref":15},"b":{"ref":16}}]},{"name":"Quarter-final","m":[{"no":25,"a":{"ref":17},"b":{"ref":18}},{"no":26,"a":{"ref":19},"b":{"ref":20}},{"no":27,"a":{"ref":21},"b":{"ref":22}},{"no":28,"a":{"ref":23},"b":{"ref":24}}]},{"name":"Semi-final","m":[{"no":29,"a":{"ref":25},"b":{"ref":26}},{"no":30,"a":{"ref":27},"b":{"ref":28}}]},{"name":"Final","m":[{"no":31,"a":{"ref":29},"b":{"ref":30}}]}]},{"k":"chess","name":"Chess","fmt":"Individual","rounds":[{"name":"Quarter-final","m":[{"no":1,"a":{"n":"Muhammad Ammar Ali","t":"Shurlis"},"b":{"n":"Haris Naseer","t":"Velocity X"}},{"no":2,"a":{"n":"Hafiz Ahmad Tariq","t":"Chulbuly Titans"},"b":{"n":"Ahsan Ali Aslam","t":"Cleopatra VII"}},{"no":3,"a":{"n":"Sarmad Khawar","t":"KPI Crushers"},"b":{"n":"Aamir Ghaffar","t":"Chulbuly Titans"}},{"no":4,"a":{"n":"Muhammad Ibrahim Bhalli","t":"Velocity X"},"b":{"bye":1},"bye":1}]},{"name":"Semi-final","m":[{"no":5,"a":{"ref":1},"b":{"ref":2}},{"no":6,"a":{"ref":3},"b":{"ref":4}}]},{"name":"Final","m":[{"no":7,"a":{"ref":5},"b":{"ref":6}}]}]},{"k":"fooseball","name":"Foosball","fmt":"Team of 2","rounds":[{"name":"Quarter-final","m":[{"no":1,"a":{"n":"Alpha Force A","t":"Alpha Force","p":"Aqib Riaz & Nouman"},"b":{"n":"Velocity X A","t":"Velocity X","p":"Haris Naseer & Muhammad Ibrahim Bhalli"}},{"no":2,"a":{"n":"KPI Crushers A","t":"KPI Crushers","p":"Muhammad Sohaib Ameen & Nisar Ahmed"},"b":{"n":"Magnificient Malangs A","t":"Magnificient Malangs","p":"Bilal Waqar & Muhammad Amir"}},{"no":3,"a":{"n":"Cleopatra VII A","t":"Cleopatra VII","p":"Usman Farrukh & Ahsan Ali Aslam"},"b":{"n":"Shurlis A","t":"Shurlis","p":"Muhammad Ammar Ali & Iftikhar Ahmad"}},{"no":4,"a":{"n":"Soorma Strikers A","t":"Soorma Strikers","p":"Muhammad Tayyab Raja & Hassan Tariq"},"b":{"bye":1},"bye":1}]},{"name":"Semi-final","m":[{"no":5,"a":{"ref":1},"b":{"ref":2}},{"no":6,"a":{"ref":3},"b":{"ref":4}}]},{"name":"Final","m":[{"no":7,"a":{"ref":5},"b":{"ref":6}}]}]},{"k":"ludo","name":"Ludo","fmt":"Team of 2","rounds":[{"name":"Round of 16","m":[{"no":1,"a":{"n":"Shurlis A","t":"Shurlis","p":"Muhammad Ammar Ali & Iftikhar Ahmad"},"b":{"n":"Soorma Strikers A","t":"Soorma Strikers","p":"Muhammad Tayyab Raja & Mariam Naz"}},{"no":2,"a":{"n":"Chulbuly Titans B","t":"Chulbuly Titans","p":"Zukhruf Mehboob & Hafiz Ahmad Tariq"},"b":{"n":"Magnificient Malangs B","t":"Magnificient Malangs","p":"Huda Shahzad & Umer Ahmad Khan"}},{"no":3,"a":{"n":"KPI Crushers A","t":"KPI Crushers","p":"Umar Tariq & Khurram Imtiaz"},"b":{"n":"Cleopatra VII A","t":"Cleopatra VII","p":"Ayesha Falak & Ahsan Ali Aslam"}},{"no":4,"a":{"n":"Alpha Force B","t":"Alpha Force","p":"Bilal Khan & Nouman"},"b":{"bye":1},"bye":1},{"no":5,"a":{"n":"Chulbuly Titans A","t":"Chulbuly Titans","p":"Aamir Ghaffar & Muhammad Zain Hamied"},"b":{"n":"Cleopatra VII B","t":"Cleopatra VII","p":"Junaid Mahmood & Ahmad Haider"}},{"no":6,"a":{"n":"Velocity X A","t":"Velocity X","p":"Sarmad Hussain & Faheem Afridi"},"b":{"n":"Soorma Strikers B","t":"Soorma Strikers","p":"Osama Ashraf & Ali Sulehri"}},{"no":7,"a":{"n":"KPI Crushers B","t":"KPI Crushers","p":"Muhammad Sohaib Ameen & Nisar Ahmed"},"b":{"n":"Magnificient Malangs A","t":"Magnificient Malangs","p":"Mahmood Ul Hassan & Bilal Waqar"}},{"no":8,"a":{"n":"Alpha Force A","t":"Alpha Force","p":"Muhammad Qadeer & Muhammed Ali Shahid"},"b":{"bye":1},"bye":1}]},{"name":"Quarter-final","m":[{"no":9,"a":{"ref":1},"b":{"ref":2}},{"no":10,"a":{"ref":3},"b":{"ref":4}},{"no":11,"a":{"ref":5},"b":{"ref":6}},{"no":12,"a":{"ref":7},"b":{"ref":8}}]},{"name":"Semi-final","m":[{"no":13,"a":{"ref":9},"b":{"ref":10}},{"no":14,"a":{"ref":11},"b":{"ref":12}}]},{"name":"Final","m":[{"no":15,"a":{"ref":13},"b":{"ref":14}}]}]},{"k":"sequence","name":"Sequence","fmt":"Team of 3","rounds":[{"name":"Semi-final","m":[{"no":1,"a":{"n":"Chulbuly Titans A","t":"Chulbuly Titans","p":"Aamir Ghaffar & Muhammad Zain Hamied & Zukhruf Mehboob"},"b":{"n":"Shurlis A","t":"Shurlis","p":"Muhammad Ammar Ali & Muhammad Farhan Atif & Muhammad Usama Awan"}},{"no":2,"a":{"n":"Cleopatra VII A","t":"Cleopatra VII","p":"Ayesha Falak & Usman Farrukh & Adil Khurshed"},"b":{"n":"Velocity X A","t":"Velocity X","p":"Haris Naseer & Muhammad Ibrahim Bhalli & Faiza Waseem"}}]},{"name":"Final","m":[{"no":3,"a":{"ref":1},"b":{"ref":2}}]}]}],"roster":{"KPI Crushers":["Aneeba Waseem","Khurram Imtiaz","Mubashar Maqbool","Muhammad Sohaib Ameen","Nisar Ahmed","Sarmad Khawar","Umar Tariq"],"Magnificient Malangs":["Bilal Waqar","Huda Shahzad","Mahmood Ul Hassan","Muhammad Amir","Umer Ahmad Khan","Usman Ali"],"Chulbuly Titans":["Aamir Ghaffar","Hafiz Ahmad Tariq","Haris Zia","Hassan Zahid","Muhammad Zain Hamied","Zukhruf Mehboob"],"Soorma Strikers":["Ahmad Raza","Ali Sulehri","Hassan Tariq","Mariam Naz","Muhammad Moiz Akhtar","Muhammad Tayyab Raja","Osama Ashraf"],"Cleopatra VII":["Adil Khurshed","Ahmad Haider","Ahsan Ali Aslam","Ayesha Falak","Hamza Zafar","Junaid Mahmood","Usman Farrukh"],"Velocity X":["Faheem Afridi","Faiza Waseem","Haris Naseer","Muhammad Ibrahim Bhalli","Muhammad Saud Tahir","Sarmad Hussain","Shehzad Ahmed"],"Alpha Force":["Aqib Riaz","Areeba Jalil","Bilal Khan","Muhammad Hamza Rasheed","Muhammad Qadeer","Muhammed Ali Shahid","Nouman"],"Shurlis":["Haiqa Usman","Iftikhar Ahmad","Muhammad Ammar Ali","Muhammad Asad Zafar","Muhammad Bilal","Muhammad Farhan Atif","Muhammad Usama Awan"]}}</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const TM={
+ 'KPI Crushers':{c:'#df5f1c',l:'#2a1a10',x:'#ffffff',i:'KC'},
+ 'Magnificient Malangs':{c:'#9c1a4d',l:'#e7b04a',x:'#ffffff',i:'MM'},
+ 'Chulbuly Titans':{c:'#e1b30f',l:'#3d1a78',x:'#3d1a78',i:'CT'},
+ 'Soorma Strikers':{c:'#17171a',l:'#c0262d',x:'#ffffff',i:'SS'},
+ 'Cleopatra VII':{c:'#1d3a8c',l:'#d6ac4a',x:'#e9cb7a',i:'CVII'},
+ 'Velocity X':{c:'#0a78bd',l:'#d9e6f2',x:'#ffffff',i:'VX'},
+ 'Alpha Force':{c:'#0e5f58',l:'#bfe3dc',x:'#ffffff',i:'AF'},
+ 'Shurlis':{c:'#5a24b3',l:'#eaa6cc',x:'#ffffff',i:'SH'}};
+const TEAMS=Object.keys(TM);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SHP='M32 3 58 11v20c0 17-11 28-26 34C17 59 6 48 6 31V11z',SH2='M32 8.5 53 15v16c0 14-9 23-21 28.5C20 54 11 45 11 31V15z';
+const crest=(id,c,l,x,t)=>`<symbol id="cr-${id}" viewBox="0 0 64 70"><path d="${SHP}" fill="${c}" stroke="${l}" stroke-width="1.6"/><path d="${SH2}" fill="none" stroke="${l}" stroke-width="1.4" stroke-opacity=".9"/><path d="M11 22h42" stroke="${l}" stroke-width="1.2" stroke-opacity=".6"/><text x="32" y="${t.length>3?45:47}" text-anchor="middle" font-family="Instrument Serif,Georgia,serif" font-size="${t.length>3?15:t.length>2?19:23}" fill="${x}">${t}</text></symbol>`;
+document.getElementById('sprite').innerHTML=TEAMS.map(t=>crest(TM[t].i,TM[t].c,TM[t].l,TM[t].x,TM[t].i)).join('')+crest('LL','#08142f','#bf9b55','#e2c88f','LL');
+const logo=t=>TM[t]?`<svg aria-hidden="true" viewBox="0 0 64 70"><use href="#cr-${TM[t].i}"/></svg>`:`<svg aria-hidden="true" viewBox="0 0 64 70"><path d="${SHP}" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="3 3"/></svg>`;
+const $=id=>document.getElementById(id);
+let S={},SL={},db=null,canEdit=false,cur=D.sports[0].k,edit=null;
+for(const sp of D.sports){sp.idx={};sp.rounds.forEach((r,ri)=>r.m.forEach(m=>{m.r=r.name;m.ri=ri;sp.idx[m.no]=m}));sp.fin=sp.rounds[sp.rounds.length-1].m[0];}
+const SP=Object.fromEntries(D.sports.map(s=>[s.k,s]));
+const st=(sp,no)=>S[sp.k+'-'+no]||{};
+function res(sp,side){if(side.bye)return{bye:1};if(side.open){const v=SL[sp.k+'-'+side.open];return v&&v.n?{n:v.n,t:v.t,p:v.p}:{bye:1,open:side.open}}if(side.ref)return win(sp,side.ref)||{ph:'Winner of M'+side.ref};return side}
+function isBye(sp,m){return!!(m.bye||res(sp,m.a).bye||res(sp,m.b).bye)}
+function win(sp,no){const m=sp.idx[no];if(isBye(sp,m)){const a=res(sp,m.a),e=a.bye?res(sp,m.b):a;return e.ph||e.bye?null:e}const w=st(sp,no).w;if(w!==1&&w!==2)return null;const e=res(sp,w===1?m.a:m.b);return e.ph||e.bye?null:e}
+function status(sp,m){if(isBye(sp,m))return'bye';const s=st(sp,m.no);if(s.w===1||s.w===2)return'done';return s.st==='live'?'live':'up'}
+const sub=e=>e.p?e.p:(e.n!==e.t?e.t:'');
+const editable=(sp,m)=>{if(!canEdit||isBye(sp,m))return false;const a=res(sp,m.a),b=res(sp,m.b);return!a.ph&&!b.ph};
+const attrs=(sp,m)=>`data-k="${sp.k}" data-no="${m.no}" aria-label="Update ${esc(sp.name)} match ${m.no}"`;
+const LBL={live:'Live',done:'Full time',up:'Upcoming'};
+/* wide fixture row */
+function fixture(sp,m){
+ const s=st(sp,m.no),k=status(sp,m),a=res(sp,m.a),b=res(sp,m.b),ok=editable(sp,m),tag=ok?'button':'div';
+ const side=(e,cls,al)=>e.ph?`<div class="sd ${al}"><span style="color:var(--mut)">${esc(e.ph)}</span></div>`:
+  (al==='a'?`<div class="sd a ${cls}"><span>${esc(e.n)}${sub(e)?`<small>${esc(sub(e))}</small>`:''}</span>${logo(e.t)}</div>`:`<div class="sd b ${cls}">${logo(e.t)}<span>${esc(e.n)}${sub(e)?`<small>${esc(sub(e))}</small>`:''}</span></div>`);
+ const has=(s.s1||s.s2)&&k!=='up';
+ const score=has?`<div class="scr">${esc(s.s1||'0')}<i>–</i>${esc(s.s2||'0')}</div>`:`<div class="scr v">${k==='done'?'FT':'vs'}</div>`;
+ return`<${tag} class="fx ${k}" ${ok?attrs(sp,m):''}><div class="fxm"><span>${esc(sp.name)} · ${esc(m.r)}</span><span class="st">${LBL[k]}</span></div>
+ <div class="fxb">${side(a,s.w===1?'w':s.w===2?'l':'','a')}${score}${side(b,s.w===2?'w':s.w===1?'l':'','b')}</div>${s.where?`<div class="fxw">${esc(s.where)}</div>`:''}</${tag}>`}
+/* compact bracket card */
+function mini(sp,m){
+ if(isBye(sp,m)){const a=res(sp,m.a),b=res(sp,m.b),e=a.bye?b:a,o=a.open||b.open,nm=e.ph?e.ph:e.n;
+  if(o)return`<${canEdit?'button':'div'} class="bye open" ${canEdit?`data-slot="${sp.k}-${o}" aria-label="Register a pair for this open slot"`:''}><span class="ot">Open slot</span><b>${esc(nm)}</b> advances unless a pair registers${canEdit?'<span class="rg">Register a pair</span>':''}</${canEdit?'button':'div'}>`;
+  return`<div class="bye">Bye · <b>${esc(nm)}</b> advances</div>`}
+ const s=st(sp,m.no),k=status(sp,m),a=res(sp,m.a),b=res(sp,m.b),ok=editable(sp,m),tag=ok?'button':'div';
+ const row=(e,sc,cls)=>e.ph?`<div class="r ph">${logo()}<span class="nm">${esc(e.ph)}</span><b></b></div>`:`<div class="r ${cls}">${logo(e.t)}<span class="nm">${esc(e.n)}${sub(e)?`<small>${esc(sub(e))}</small>`:''}</span><b>${esc(sc)}</b></div>`;
+ return`<${tag} class="mc ${k}" ${ok?attrs(sp,m):''}><div class="mch"><span>M${m.no}</span><span>${LBL[k]}</span></div>${row(a,s.s1,s.w===1?'w':s.w===2?'l':'')}${row(b,s.s2,s.w===2?'w':s.w===1?'l':'')}${s.where?`<div class="mcw">${esc(s.where)}</div>`:''}</${tag}>`}
+function medals(){
+ const M=Object.fromEntries(TEAMS.map(t=>[t,{g:0,s:0,gl:[],sl:[]}]));
+ for(const sp of D.sports){const w=win(sp,sp.fin.no);if(!w)continue;
+  const s=st(sp,sp.fin.no),l=res(sp,s.w===1?sp.fin.b:sp.fin.a);
+  if(M[w.t]){M[w.t].g++;M[w.t].gl.push(sp.name)}
+  if(l&&l.t&&M[l.t]){M[l.t].s++;M[l.t].sl.push(sp.name)}}
+ return TEAMS.map(t=>({t,...M[t]})).sort((x,y)=>y.g-x.g||y.s-x.s||x.t.localeCompare(y.t))}
+function drawTrack(){
+ const sv=$('track'),W=sv.clientWidth,H=sv.clientHeight;if(!W)return;
+ const rows=medals(),n=rows.length,lh=H/n,narrow=W<520,x0=narrow?30:44,fin=W-(narrow?6:12);
+ const max=Math.max(3,...rows.map(r=>r.g*3+r.s));let h='',prev=null,rk=0;
+ rows.forEach((r,i)=>{const y=i*lh,key=r.g+'-'+r.s;if(key!==prev){rk=i+1;prev=key}
+  h+=`<line x1="0" x2="${W}" y1="${y+lh}" y2="${y+lh}" stroke="#fff" stroke-opacity=".09"/>`;
+  h+=`<text x="0" y="${y+lh/2+9}" font-family="Instrument Serif,Georgia,serif" font-size="${narrow?24:30}" fill="${rk===1&&(r.g||r.s)?'#e2c88f':'#5f6e8c'}">${rk}</text>`});
+ rows.forEach((r,i)=>{const t=r.t,pts=r.g*3+r.s,sz=Math.min(lh-14,narrow?28:34),cy=i*lh+lh/2,col=t==='Soorma Strikers'?'#c0262d':TM[t].c;
+  const cnt=pts?`${r.g} gold · ${r.s} runner-up`:'No medals yet';
+  h+=`<g data-f="${pts/max}" data-y="${cy-sz*0.58}" transform="translate(${x0},${cy-sz*0.58})">
+  <line class="tr" x1="0" x2="${-sz*0.2}" y1="${sz*0.58}" y2="${sz*0.58}" stroke="${col}" stroke-width="2.5" stroke-linecap="round" stroke-opacity="${pts?1:0}"/>
+  <use href="#cr-${TM[t].i}" width="${sz*0.92}" height="${sz*1.06}"/>
+  <text x="${sz+12}" y="${sz*0.5}" font-family="Inter" font-weight="600" font-size="${narrow?14:16}" fill="#fff">${esc(t)}</text>
+  <text x="${sz+12}" y="${sz*0.5+(narrow?16:19)}" font-family="Inter" font-size="${narrow?11.5:12.5}" fill="${pts?'#e2c88f':'#7f8cab'}">${cnt}</text></g>`});
+ sv.innerHTML=h;
+ for(const g of sv.querySelectorAll('g[data-f]')){let w=200;try{const bb=g.getBBox();w=bb.x+bb.width}catch(e){}
+  const left=x0+(+g.dataset.f)*Math.max(0,fin-x0-w);g.setAttribute('transform',`translate(${left},${g.dataset.y})`);g.querySelector('.tr').setAttribute('x1',x0-left)}}
+const ro=new ResizeObserver(drawTrack);ro.observe($('track'));
+function renderSpot(lists){
+ let pick=lists.live[0],tag='Live now',cls='l';
+ if(!pick&&lists.done.length){pick=lists.done[0];tag='Latest result';cls=''}
+ if(!pick&&lists.up.length){pick=lists.up[0];tag='Up next';cls=''}
+ if(!pick){$('spot').innerHTML='';return}
+ const [sp,m]=pick,s=st(sp,m.no),k=status(sp,m),a=res(sp,m.a),b=res(sp,m.b),ok=editable(sp,m),el=ok?'button':'div';
+ const side=(e,w)=>`<div class="spt" style="${w===false?'opacity:.55':''}">${logo(e.t)}<b>${esc(e.n)}</b>${sub(e)?`<small>${esc(sub(e))}</small>`:''}</div>`;
+ const has=(s.s1||s.s2)&&k!=='up';
+ $('spot').innerHTML=`<${el} class="spot" ${ok?attrs(sp,m):''}><div class="spk"><span class="st ${cls}">${tag}</span><span>${esc(sp.name)} · ${esc(m.r)}</span></div>
+ <div class="spb">${side(a,s.w?s.w===1:null)}<div class="sps ${has?'':'v'}">${has?`${esc(s.s1||'0')}<i>–</i>${esc(s.s2||'0')}`:(k==='done'?'FT':'vs')}</div>${side(b,s.w?s.w===2:null)}</div>
+ <div class="spf">${s.where?esc(s.where):'Match '+m.no}</div></${el}>`}
+function renderLive(){
+ const live=[],done=[],up=[];
+ for(const sp of D.sports)for(const r of sp.rounds)for(const m of r.m){const k=status(sp,m);
+  if(k==='live')live.push([sp,m]);else if(k==='done')done.push([sp,m,st(sp,m.no).ts||0]);
+  else if(k==='up'){const a=res(sp,m.a),b=res(sp,m.b);if(!a.ph&&!b.ph)up.push([sp,m,st(sp,m.no).where?0:1,m.ri])}}
+ done.sort((a,b)=>b[2]-a[2]);up.sort((a,b)=>a[2]-b[2]||a[3]-b[3]);
+ $('liveList').innerHTML=live.length?live.map(([sp,m])=>fixture(sp,m)).join(''):`<div class="empty">Nothing on the pitch right now. The next fixtures are below.</div>`;
+ $('liveN').textContent=live.length?live.length+(live.length>1?' matches':' match')+' in progress':'';
+ $('upList').innerHTML=up.length?up.slice(0,5).map(([sp,m])=>fixture(sp,m)).join(''):`<div class="empty">No fixtures waiting.</div>`;
+ $('resList').innerHTML=done.length?done.slice(0,5).map(([sp,m])=>fixture(sp,m)).join(''):`<div class="empty">No results yet.</div>`;
+ $('sLive').textContent=live.length;$('sDone').textContent=done.length;$('navLive').classList.toggle('on',live.length>0);
+ $('sFin').textContent=D.sports.filter(sp=>win(sp,sp.fin.no)).length+'/'+D.sports.length;
+ renderSpot({live,done,up})}
+function renderMedals(){
+ const rows=medals();let prev=null,rk=0;
+ $('medalBody').innerHTML=rows.map((r,i)=>{const key=r.g+'-'+r.s;if(key!==prev){rk=i+1;prev=key}
+  const hon=[...r.gl.map(s=>`<b>${esc(s)}</b>`),...r.sl.map(s=>esc(s)+' runner-up')].join(' · ');
+  return`<tr class="${rk===1&&r.g?'top':''}"><td class="pos">${rk}</td><td><div class="tm">${logo(r.t)}<span>${esc(r.t)}</span></div></td><td class="n">${r.g}</td><td class="n">${r.s}</td><td class="hide-s hon">${hon||'—'}</td></tr>`}).join('')}
+function renderTabs(){$('tabs').innerHTML=D.sports.map(sp=>`<button role="tab" data-tab="${sp.k}" aria-selected="${sp.k===cur}">${esc(sp.name)}</button>`).join('')}
+function renderDraw(){
+ const sp=SP[cur],w=win(sp,sp.fin.no);let ch='';
+ if(w){const s=st(sp,sp.fin.no),l=res(sp,s.w===1?sp.fin.b:sp.fin.a);
+  ch=`<div class="champ">${logo(w.t)}<div><small>${esc(sp.name)} champion</small><div class="serif">${esc(w.n)}</div>${w.n!==w.t?`<small style="margin:6px 0 0">${esc(w.t)}</small>`:''}</div><div class="ru">Runner-up<b>${esc(l.n||'')}</b>${l.t&&l.n!==l.t?esc(l.t):''}</div></div>`}
+ $('champ').innerHTML=ch;
+ const last=sp.rounds.length-1;
+ $('bracket').innerHTML=sp.rounds.map((r,ri)=>{let groups=[];
+  if(ri===last)groups=[`<div class="pair solo">${r.m.map(m=>`<div class="slot">${mini(sp,m)}</div>`).join('')}</div>`];
+  else for(let i=0;i<r.m.length;i+=2)groups.push(`<div class="pair">${r.m.slice(i,i+2).map(m=>`<div class="slot">${mini(sp,m)}</div>`).join('')}</div>`);
+  return`<div class="col"><h4>${esc(r.name)}</h4><div class="colm">${groups.join('')}</div></div>`}).join('')}
+function renderTeams(){
+ $('teamGrid').innerHTML=TEAMS.map(t=>`<div class="club">${logo(t)}<h3>${esc(t)}</h3><div class="cl"><i style="background:${TM[t].c}"></i><i style="background:${TM[t].l}"></i><span>${D.roster[t].length} players</span></div><ul>${D.roster[t].map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>`).join('')}
+let champs=null,tt=0;
+function announce(){const now={};for(const sp of D.sports){const w=win(sp,sp.fin.no);if(w)now[sp.k]=w}
+ if(champs){for(const k in now)if(!champs[k]||champs[k].n!==now[k].n){const w=now[k],el=$('toast');
+  el.innerHTML=`${logo(w.t)}<div><b>${esc(w.n)}</b><span style="font-size:13px;color:#9fadc6">${esc(SP[k].name)} champion${w.n!==w.t?' · '+esc(w.t):''}</span></div>`;
+  el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),5500);break}}
+ champs=now}
+function renderAll(){renderLive();renderMedals();renderDraw();drawTrack()}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;cur=b.dataset.tab;renderTabs();renderDraw()});
+/* nav highlight */
+const secs=['live','medals','draws','teams'].map(id=>$(id));
+const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){for(const a of $('links').children)a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id)}},{rootMargin:'-45% 0px -50% 0px'});
+secs.forEach(s=>io.observe(s));
+/* editor */
+const ov=$('ov');let eSt='up',eW=0;
+function seg(){for(const b of $('stSeg').children)b.setAttribute('aria-pressed',b.dataset.st===eSt);for(const b of $('wSeg').children)b.setAttribute('aria-pressed',+b.dataset.w===eW)}
+function openEd(k,no){const sp=SP[k],m=sp.idx[no],s=st(sp,no),a=res(sp,m.a),b=res(sp,m.b);edit={k,no};
+ $('edT').textContent=sp.name;$('edSub').textContent=m.r+' · Match '+no;
+ $('edA').textContent=a.n;$('edB').textContent=b.n;$('w1').textContent=a.n;$('w2').textContent=b.n;
+ $('s1').value=s.s1??'';$('s2').value=s.s2??'';$('where').value=s.where??'';
+ eW=s.w||0;eSt=eW?'done':(s.st==='live'?'live':'up');$('edMsg').textContent='';seg();
+ ov.classList.add('on');ov.setAttribute('aria-hidden','false');$('s1').focus()}
+function closeEd(){ov.classList.remove('on');ov.setAttribute('aria-hidden','true');edit=null}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-no]');if(c&&canEdit)openEd(c.dataset.k,+c.dataset.no)});
+$('stSeg').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;eSt=b.dataset.st;if(eSt!=='done')eW=0;seg()});
+$('wSeg').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;eW=+b.dataset.w;eSt=eW?'done':(eSt==='done'?'live':eSt);seg()});
+ov.addEventListener('click',e=>{const d=e.target.closest('[data-d]');if(d){const i=$(d.dataset.d[0]==='a'?'s1':'s2');const v=parseInt(i.value,10)||0;i.value=Math.max(0,v+(d.dataset.d[1]==='+'?1:-1));if(eSt==='up'){eSt='live';seg()}}else if(e.target===ov)closeEd()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&edit)closeEd()});
+$('edCancel').addEventListener('click',closeEd);
+async function write(data){if(!db||!edit)return;const ref=db.doc('matches/'+edit.k+'-'+edit.no);$('edSave').disabled=true;
+ try{data?await ref.set(data):await ref.delete();closeEd()}catch(err){$('edMsg').textContent=err&&err.code==='permission-denied'?"You don't have permission to update scores.":"Couldn't save. Check your connection and try again."}
+ $('edSave').disabled=false}
+$('edSave').addEventListener('click',()=>{if(eSt==='done'&&!eW){$('edMsg').textContent='Confirm the winner to mark full time.';return}
+ write({s1:$('s1').value.trim().slice(0,20),s2:$('s2').value.trim().slice(0,20),st:eSt,w:eW,where:$('where').value.trim().slice(0,60),ts:Date.now()})});
+$('edReset').addEventListener('click',()=>write(null));
+const ov2=$('ov2');let rgKey=null;
+$('rgClub').innerHTML=TEAMS.map(t=>`<option>${esc(t)}</option>`).join('');
+function openRg(key){rgKey=key;const v=SL[key]||{},[k,o]=key.split('-');$('rgSub').textContent=SP[k].name+' · open slot '+o.slice(1);
+ $('rgClub').value=v.t&&TM[v.t]?v.t:TEAMS[0];$('rgP').value=v.p||'';$('rgMsg').textContent='';$('rgClear').style.display=v.n?'':'none';
+ ov2.classList.add('on');ov2.setAttribute('aria-hidden','false');$('rgClub').focus()}
+function closeRg(){ov2.classList.remove('on');ov2.setAttribute('aria-hidden','true');rgKey=null}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-slot]');if(c&&canEdit)openRg(c.dataset.slot)});
+ov2.addEventListener('click',e=>{if(e.target===ov2)closeRg()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rgKey)closeRg()});
+$('rgCancel').addEventListener('click',closeRg);
+async function rgWrite(data){if(!db||!rgKey)return;const ref=db.doc('slots/'+rgKey);$('rgSave').disabled=true;
+ try{data?await ref.set(data):await ref.delete();closeRg()}catch(err){$('rgMsg').textContent=err&&err.code==='permission-denied'?"You don't have permission to register pairs.":"Couldn't save. Check your connection and try again."}
+ $('rgSave').disabled=false}
+$('rgSave').addEventListener('click',()=>{const p=$('rgP').value.trim().slice(0,80),t=$('rgClub').value;if(!p){$('rgMsg').textContent='Enter the two players.';return}rgWrite({n:t,t,p})});
+$('rgClear').addEventListener('click',()=>rgWrite(null));
+renderTabs();renderTeams();renderAll();
+window.llAuth=(isEditor,email)=>{canEdit=isEditor;$('admin').classList.toggle('on',isEditor);
+ $('admin').innerHTML=isEditor?`Scorekeeper mode is on (${esc(email)}). Select any fixture to update it. <button class="lnk" id="outBtn">Sign out</button>${window.llSeedable?' <button class="lnk" id="seedBtn">Import earlier results</button>':''}`:'';
+ $('loginBtn').textContent=email?(isEditor?'Signed in':'Signed in (not a scorekeeper) · Sign out'):'Scorekeeper sign in';renderAll()};
+window.llConnect=api=>{db=api;
+ const tm=setTimeout(()=>{$('connT').textContent="Live scores can't be reached yet. What you see may be out of date."},10000);
+ db.watch(st=>{const n={},sl={};for(const [id,v0] of Object.entries(st.m||{})){const v=v0||{};n[id]={s1:String(v.s1??''),s2:String(v.s2??''),st:v.st==='live'?'live':v.st==='done'?'done':'up',w:v.w===1||v.w===2?v.w:0,where:String(v.where??''),ts:+v.ts||0}}
+  for(const [id,v] of Object.entries(st.s||{}))if(v&&TM[v.t])sl[id]={n:String(v.t),t:String(v.t),p:String(v.p??'')};
+  S=n;SL=sl;renderAll();announce();if(!st.fromCache){clearTimeout(tm);$('conn').classList.add('on');$('connT').textContent='Live · updated '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}},
+  ()=>{clearTimeout(tm);$('conn').classList.remove('on');$('connT').textContent="Live updates paused. Reload the page to reconnect."})};
+window.llNoConfig=()=>{$('connT').textContent='Live scores are not set up yet: add the Firebase settings in index.html.'};
+$('loginBtn').addEventListener('click',()=>{if(window.llUser){window.llSignOut&&window.llSignOut();return}$('lgMsg').textContent='';ov3.classList.add('on');ov3.setAttribute('aria-hidden','false');$('lgE').focus()});
+const ov3=$('ov3');const closeLg=()=>{ov3.classList.remove('on');ov3.setAttribute('aria-hidden','true')};
+$('lgCancel').addEventListener('click',closeLg);ov3.addEventListener('click',e=>{if(e.target===ov3)closeLg()});
+$('lgForm').addEventListener('submit',async e=>{e.preventDefault();if(!window.llSignIn){$('lgMsg').textContent='Live scores are not set up yet.';return}
+ $('lgMsg').textContent='Signing in…';try{await window.llSignIn($('lgE').value.trim(),$('lgP').value);closeLg()}catch(err){$('lgMsg').textContent='Email or password not recognised.'}});
+document.addEventListener('click',async e=>{if(e.target.id==='outBtn')window.llSignOut&&window.llSignOut();
+ if(e.target.id==='seedBtn'){e.target.disabled=true;e.target.textContent='Importing…';try{await window.llSeed();e.target.textContent='Imported'}catch(err){e.target.textContent='Import failed'}}});
+}
+</script>
+<script type="module">
+/* ============ SETTINGS: fill these in (see README) ============ */
+const firebaseConfig = {
+  apiKey: "PASTE_HERE",
+  authDomain: "PASTE_HERE",
+  projectId: "PASTE_HERE",
+  storageBucket: "PASTE_HERE",
+  messagingSenderId: "PASTE_HERE",
+  appId: "PASTE_HERE"
+};
+// Emails of people allowed to update scores. Keep this list the same as in firestore.rules.
+const SCOREKEEPERS = ["you@lumovy.com"];
+/* ============================================================== */
+const SEED = {"chess-1":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796253013815},"chess-2":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796253016912},"chess-3":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796253021300},"chess-5":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796253029733},"chess-6":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796253026084},"chess-7":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796309461281},"fifa-1":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796252878470},"fifa-10":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796252850878},"fifa-11":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796252862980},"fifa-12":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796252867400},"fifa-13":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796314329485},"fifa-14":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796252870716},"fifa-15":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796324224793},"fifa-5":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796252859782},"fifa-9":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796252882918},"fooseball-1":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796253045471},"fooseball-2":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796253054374},"fooseball-3":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796253057924},"fooseball-5":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796253068293},"fooseball-6":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796253063960},"fooseball-7":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796253073392},"ludo-1":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796316978266},"ludo-10":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796317060396},"ludo-11":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796317032908},"ludo-12":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796317054920},"ludo-13":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796317072654},"ludo-14":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796317080456},"ludo-15":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796317089871},"ludo-2":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796316992728},"ludo-3":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796317001729},"ludo-5":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796317019737},"ludo-6":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796317027768},"ludo-7":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796317046217},"ludo-9":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796317067478},"sequence-1":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796314319265},"sequence-2":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796314313834},"sequence-3":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796317105656},"tabletennisdoubles-1":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796252793265},"tabletennisdoubles-2":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796252798101},"tabletennisdoubles-3":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796252805855},"tabletennisdoubles-5":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796252816136},"tabletennisdoubles-6":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796252812356},"tabletennisdoubles-7":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796309277201},"tabletennissingles-1":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796252551866},"tabletennissingles-13":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796252620163},"tabletennissingles-17":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796252567154},"tabletennissingles-18":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796252739587},"tabletennissingles-19":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796252680046},"tabletennissingles-20":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796252675891},"tabletennissingles-21":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796252671741},"tabletennissingles-22":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796252667574},"tabletennissingles-23":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796252649638},"tabletennissingles-24":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796252644818},"tabletennissingles-25":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796252751758},"tabletennissingles-26":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796252684260},"tabletennissingles-27":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796252775227},"tabletennissingles-28":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796252656255},"tabletennissingles-29":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796252759094},"tabletennissingles-3":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796252726020},"tabletennissingles-30":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796252778998},"tabletennissingles-31":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796311090735},"tabletennissingles-5":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796252604709},"tabletennissingles-9":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796252614446},"tekken-1":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796252905293},"tekken-11":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796252957269},"tekken-13":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796252978091},"tekken-15":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796252990292},"tekken-17":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796314220262},"tekken-18":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796314233365},"tekken-19":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796252923294},"tekken-2":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796252909992},"tekken-20":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796252933832},"tekken-21":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796252951034},"tekken-22":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796252967222},"tekken-23":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796314264943},"tekken-24":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796252995911},"tekken-25":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796314242226},"tekken-26":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796252938965},"tekken-27":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796314258085},"tekken-28":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796314274474},"tekken-29":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796314251699},"tekken-3":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796252913744},"tekken-30":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796314280220},"tekken-31":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796316958515},"tekken-5":{"s1":"","s2":"","st":"done","w":2,"where":"","ts":1796252918777},"tekken-7":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796252929347},"tekken-9":{"s1":"","s2":"","st":"done","w":1,"where":"","ts":1796252944869}};
+const V='13.1.0';
+if(firebaseConfig.apiKey==='PASTE_HERE'){window.llNoConfig();}
+else{
+ const {initializeApp}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+ const {getFirestore,doc,onSnapshot,setDoc,getDoc,deleteField}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+ const {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+ const app=initializeApp(firebaseConfig),fs=getFirestore(app),auth=getAuth(app),ref=doc(fs,'league','state');
+ const put=(map,id,data)=>setDoc(ref,{[map]:{[id]:data===null?deleteField():data}},{merge:true});
+ window.llConnect({
+  watch:(cb,err)=>onSnapshot(ref,s=>cb({...(s.data()||{}),fromCache:s.metadata.fromCache}),err),
+  doc:path=>{const [col,id]=path.split('/'),map=col==='slots'?'s':'m';return{set:d=>put(map,id,d),delete:()=>put(map,id,null)}}
+ });
+ window.llSignIn=(e,p)=>signInWithEmailAndPassword(auth,e,p);
+ window.llSignOut=()=>signOut(auth);
+ window.llSeed=async()=>{const s=await getDoc(ref),cur=(s.data()||{}).m||{},add={};for(const [k,v] of Object.entries(SEED))if(!cur[k])add[k]=v;await setDoc(ref,{m:add},{merge:true});window.llSeedable=false};
+ onAuthStateChanged(auth,async u=>{window.llUser=u;const ok=!!(u&&SCOREKEEPERS.map(x=>x.toLowerCase()).includes((u.email||'').toLowerCase()));
+  if(ok){try{const s=await getDoc(ref);window.llSeedable=Object.keys((s.data()||{}).m||{}).length===0}catch(e){window.llSeedable=false}}else window.llSeedable=false;
+  window.llAuth(ok,u?u.email:'')});
+}
+</script>
+</body>
+</html>

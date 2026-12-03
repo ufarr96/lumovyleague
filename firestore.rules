@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Everyone can read the scores. Only these emails can change them.
+    // Keep this list the same as SCOREKEEPERS in index.html.
+    function isScorekeeper() {
+      return request.auth != null
+        && request.auth.token.email in ['you@lumovy.com'];
+    }
+    match /league/state {
+      allow read: if true;
+      allow write: if isScorekeeper();
+    }
+  }
+}
